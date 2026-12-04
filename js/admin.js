@@ -226,7 +226,7 @@ window.Admin = (() => {
   function assignments(data) {
     const byStudent=data.students.map(s=>{
       const active=data.assignments.filter(a=>a.student===s.id&&a.state==='Activa');
-      const ids=active.map(a=>a.evaluator);
+      const ids=active.map(a=>a.evaluator).filter(Boolean);
       const names=ids.map(id=>escapeHtml(data.evaluators.find(e=>e.id===id)?.name||id)).join('<br>');
       const completed=data.evaluations.filter(e=>e.student===s.id&&(e.round||1)===2).length;
       return `<tr><td>${escapeHtml(s.matricula)}</td><td>${escapeHtml(s.name)}</td><td>${escapeHtml(s.thesis)}</td><td>${escapeHtml(s.director)}</td><td>${names||'Sin asignar'}</td><td>${escapeHtml(active[0]?.date?formatDate(active[0].date):'Sin programar')}</td><td>${escapeHtml(active[0]?.time||'Sin programar')}</td><td>${completed} de 3</td><td><button class="text-button" data-edit-assignment="${escapeHtml(s.id)}">Asignar</button></td></tr>`;

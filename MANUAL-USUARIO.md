@@ -83,10 +83,10 @@ Si ocurre un error durante un borrado múltiple o al borrar evaluadores, la oper
 
 ### 3.7. Asignar revisores
 
-1. Verifica que esté activo el periodo correspondiente y que existan el estudiante y los evaluadores.
+1. Verifica que esté activo el periodo correspondiente y que exista el estudiante.
 2. Entra en **Asignaciones**, consulta el título de tesis y el director en la fila del estudiante y pulsa **Asignar**.
-3. Marca hasta **tres evaluadores diferentes**. Si lo deseas, captura la **fecha** y la **hora** de evaluación en horario de Monterrey; ambas se comparten con los evaluadores asignados.
-4. Pulsa **Guardar asignación**. Puedes completar la asignación más adelante o desmarcar todos para quitarla. Para guardar una fecha u hora debe haber al menos un evaluador; si quitas a todos, también debes borrar esos campos.
+3. Marca hasta **tres evaluadores diferentes** y, si lo deseas, captura la **fecha** y la **hora** de evaluación en horario de Monterrey. Puedes guardar la fecha o la hora sin seleccionar evaluadores; el horario se compartirá con ellos cuando los asignes.
+4. Pulsa **Guardar asignación**. Puedes completar la asignación más adelante o desmarcar todos para quitar a los evaluadores. Para quitar también el horario, borra la fecha y la hora.
 
 Los evaluadores que ya enviaron su evaluación no pueden retirarse. Para obtener el promedio final se requieren tres evaluaciones. La lista muestra únicamente estudiantes del periodo activo; si está vacía, revisa su cohorte y el periodo activo.
 

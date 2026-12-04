@@ -48,6 +48,8 @@ La hoja `RubricaActual` contiene los criterios, alcance, descriptores y ponderac
 
 La hoja `Estudiantes` incluye la columna `Programa` (`MCIE` o `DIE`). Para una hoja existente, haz una copia de seguridad, actualiza Apps Script y ejecuta una vez `migrateStudentProgram()`; añade la columna sin borrar registros. Los alumnos existentes quedan sin programa hasta que se editen.
 
+Un horario guardado sin evaluadores se representa en `Asignaciones` mediante una fila activa con `ID_Evaluador` vacío. Al asignar evaluadores, esa fila se desactiva y el horario se guarda en sus asignaciones; no debe considerarse un evaluador asignado.
+
 Al enviar una evaluación se guarda una copia de la rúbrica y su resultado. Los demás revisores de ese alumno y periodo usan esa misma copia aunque se edite la hoja; los cambios aplican a alumnos sin evaluaciones. No cambies los IDs de criterios de una evaluación ya iniciada esperando que cambien sus resultados.
 
 ### Actualizar una hoja existente

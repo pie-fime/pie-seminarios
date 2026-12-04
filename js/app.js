@@ -427,9 +427,9 @@ window.App = (() => {
       const currentData=API.isDemo()?Admin.forPeriod(data,data.period?.id):data;
       const currentAssignments=currentData.assignments;
       const activeAssignments=currentAssignments.filter(a=>a.student===student.id&&a.state==='Activa');
-      const ids=activeAssignments.map(a=>a.evaluator);
+      const ids=activeAssignments.map(a=>a.evaluator).filter(Boolean);
       const evaluated=currentData.evaluations.filter(e=>e.student===student.id&&(e.round||1)===2).map(e=>e.evaluator);
-      openModal(`Asignar evaluadores · ${student.name}`,`<form id="assignmentForm"><div id="assignmentOptions"></div><p class="muted">Selecciona hasta tres evaluadores. Los que ya enviaron su evaluación no pueden retirarse.</p><div class="form-grid"><label>Fecha de evaluación (opcional)<input type="date" name="date"></label><label>Hora de evaluación (opcional)<input type="time" name="time"></label></div><p class="muted">El horario es compartido por los evaluadores y corresponde a la hora local.</p><button class="button primary" type="submit">Guardar asignación</button></form>`);
+      openModal(`Asignar evaluadores · ${student.name}`,`<form id="assignmentForm"><div id="assignmentOptions"></div><p class="muted">Selecciona hasta tres evaluadores. Los que ya enviaron su evaluación no pueden retirarse.</p><div class="form-grid"><label>Fecha de evaluación (opcional)<input type="date" name="date"></label><label>Hora de evaluación (opcional)<input type="time" name="time"></label></div><p class="muted">Puedes guardar el horario sin evaluadores. Se compartirá con ellos al asignarlos y corresponde a la hora local.</p><button class="button primary" type="submit">Guardar asignación</button></form>`);
       const form=document.getElementById('assignmentForm'),options=document.getElementById('assignmentOptions');
       form.elements.date.value=activeAssignments[0]?.date||'';
       form.elements.time.value=activeAssignments[0]?.time||'';
@@ -446,7 +446,6 @@ window.App = (() => {
         e.preventDefault();const selected=[...form.querySelectorAll('input:checked')].map(i=>i.value);
         const date=form.elements.date.value,time=form.elements.time.value;
         if(selected.length>3)return toast('Puedes asignar hasta tres evaluadores');
-        if((date||time)&&!selected.length)return toast('Asigna al menos un evaluador para guardar la fecha u hora');
         const button=form.querySelector('[type=submit]');button.disabled=true;
         try{
           if(!API.isDemo())await API.call('saveAssignment',{studentId:student.id,evaluatorIds:selected,date,time},session.token);
@@ -457,9 +456,10 @@ window.App = (() => {
             const completed=active.evaluations.filter(e=>e.student===student.id&&(e.round||1)===2).map(e=>e.evaluator);
             if(completed.some(id=>!selected.includes(id)))throw new Error('No se puede retirar a un evaluador que ya envió su evaluación');
             if(selected.some(id=>!current.evaluators.some(ev=>ev.id===id&&(ev.state==='Activo'||(assigned.some(a=>a.evaluator===id)&&completed.includes(id))))))throw new Error('Alguno de los evaluadores ya no está disponible');
-            current.assignments.forEach(a=>{if(assigned.includes(a)&&!selected.includes(a.evaluator))a.state='Inactiva';});
-            assigned.filter(a=>selected.includes(a.evaluator)).forEach(a=>Object.assign(a,{date,time}));
-            selected.filter(id=>!assigned.some(a=>a.evaluator===id)).forEach(evaluator=>current.assignments.push({id:Admin.nextDemoId(current.assignments,'AS'),period:current.period.id,student:student.id,evaluator,state:'Activa',date,time}));
+            const desiredIds=selected.length?selected:(date||time?['']:[]);
+            current.assignments.forEach(a=>{if(assigned.includes(a)&&!desiredIds.includes(a.evaluator))a.state='Inactiva';});
+            assigned.filter(a=>desiredIds.includes(a.evaluator)).forEach(a=>Object.assign(a,{date,time}));
+            desiredIds.filter(id=>!assigned.some(a=>a.evaluator===id)).forEach(evaluator=>current.assignments.push({id:Admin.nextDemoId(current.assignments,'AS'),period:current.period.id,student:student.id,evaluator,state:'Activa',date,time}));
             Admin.saveDemo(current);
           }
         }catch(error){button.disabled=false;toast(error.message);return;}

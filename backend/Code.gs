@@ -701,7 +701,6 @@ function saveAssignment(studentId,evaluatorIds,date,time){
     if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||isNaN(parsed.getTime())||parsed.toISOString().slice(0,10)!==date)throw new Error('Introduce una fecha válida');
   }
   if(time&&!/^([01]\d|2[0-3]):[0-5]\d$/.test(time))throw new Error('Introduce una hora válida');
-  if((date||time)&&!evaluatorIds.length)throw new Error('Asigna al menos un evaluador para guardar la fecha u hora');
   const d=dashboard();
   if(!d.period.id||!d.students.some(s=>s.id===studentId))throw new Error('El estudiante o el periodo activo ya no está disponible');
   const assigned=d.assignments.filter(a=>a.student===studentId&&a.state==='Activa');
@@ -712,8 +711,9 @@ function saveAssignment(studentId,evaluatorIds,date,time){
   const stateIndex=head.indexOf('Estado');
   if(ASSIGNMENT_HEADERS.some(h=>head.filter(v=>v===h).length!==1))throw new Error('Revisa las columnas de Asignaciones y ejecuta migrateAssignmentSchedule()');
   const idIndex=head.indexOf('ID_Asignacion');
-  const changes=values.map((row,index)=>({row:row,index:index})).filter(item=>item.row[head.indexOf('ID_Periodo')]===d.period.id&&item.row[head.indexOf('ID_Estudiante')]===studentId&&item.row[stateIndex]==='Activa'&&!evaluatorIds.includes(item.row[head.indexOf('ID_Evaluador')]));
-  const added=evaluatorIds.filter(ev=>!assigned.some(a=>a.evaluator===ev));
+  const desiredIds=evaluatorIds.length?evaluatorIds:(date||time?['']:[]);
+  const changes=values.map((row,index)=>({row:row,index:index})).filter(item=>item.row[head.indexOf('ID_Periodo')]===d.period.id&&item.row[head.indexOf('ID_Estudiante')]===studentId&&item.row[stateIndex]==='Activa'&&!desiredIds.includes(item.row[head.indexOf('ID_Evaluador')]));
+  const added=desiredIds.filter(ev=>!assigned.some(a=>a.evaluator===ev));
   const firstNumber=added.length?Number(nextId('AS','Asignaciones','ID_Asignacion').split('-').pop()):0;
   const newRows=added.map((ev,index)=>{
     const record={ID_Asignacion:'AS-'+String(firstNumber+index).padStart(3,'0'),ID_Periodo:d.period.id,ID_Estudiante:studentId,ID_Evaluador:ev,Fecha_Asignacion:new Date(),Estado:'Activa',Fecha_Evaluacion:date,Hora_Evaluacion:time};
@@ -726,7 +726,7 @@ function saveAssignment(studentId,evaluatorIds,date,time){
       attempted.push({range:range,index:change.index,id:change.row[idIndex],formula:range.getFormula(),value:change.row[stateIndex]});
       range.setValue('Inactiva');
     });
-    values.map((row,index)=>({row,index})).filter(item=>item.row[head.indexOf('ID_Periodo')]===d.period.id&&item.row[head.indexOf('ID_Estudiante')]===studentId&&item.row[stateIndex]==='Activa'&&evaluatorIds.includes(item.row[head.indexOf('ID_Evaluador')])).forEach(item=>{
+    values.map((row,index)=>({row,index})).filter(item=>item.row[head.indexOf('ID_Periodo')]===d.period.id&&item.row[head.indexOf('ID_Estudiante')]===studentId&&item.row[stateIndex]==='Activa'&&desiredIds.includes(item.row[head.indexOf('ID_Evaluador')])).forEach(item=>{
       [['Fecha_Evaluacion',date],['Hora_Evaluacion',time]].forEach(([header,value])=>{
         const column=head.indexOf(header),range=old.getRange(item.index+2,column+1);
         const formula=range.getFormula();

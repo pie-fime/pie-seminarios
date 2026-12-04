@@ -59,7 +59,7 @@ window.Reports = (() => {
     const headers=['Matrícula','Estudiante','Programa','Título de tesis','Director // Codirector','Evaluadores','Fecha de evaluación','Hora'];
     const rows=data.students.map(student=>{
       const active=data.assignments.filter(a=>a.student===student.id&&a.state==='Activa');
-      const names=active.map(a=>data.evaluators.find(e=>e.id===a.evaluator)?.name||a.evaluator);
+      const names=active.filter(a=>a.evaluator).map(a=>data.evaluators.find(e=>e.id===a.evaluator)?.name||a.evaluator);
       return [student.matricula,student.name,student.program||'Sin asignar',student.thesis,student.director,names.join('\n')||'Sin asignar',active[0]?.date?Admin.formatDate(active[0].date):'Sin programar',active[0]?.time||'Sin programar'];
     });
     const html=`<article class="panel printable-report">
@@ -182,7 +182,7 @@ window.Reports = (() => {
 
   function reviewersFor(data,studentId) {
     const assignments=data.assignments.filter(a=>a.student===studentId&&a.state==='Activa');
-    const assignedIds=[...new Set(assignments.map(a=>a.evaluator))];
+    const assignedIds=[...new Set(assignments.map(a=>a.evaluator).filter(Boolean))];
     const fallback=data.evaluations.filter(e=>e.student===studentId).map(e=>e.evaluator);
     const selected=[...new Set([...assignedIds,...fallback])].slice(0,3);
     while(selected.length<3)selected.push('');

@@ -81,7 +81,7 @@ window.Reports = (() => {
     const rows=rubric.map(c=>`<tr><th scope="row">${escapeHtml(c.name)}</th>${evaluations.map(e=>`<td>${scoreFor(e,c.id)}</td>`).join('')}</tr>`).join('');
     const final=completeFinal(data,student.id);
     const reviewerComments=reviewers.map((r,i)=>({label:`R${i+1}`,name:reviewerName(r.name),text:String(r.evaluation?.observations||'').trim()})).filter(r=>r.text);
-    const comments=reviewerComments.map(r=>`${r.label}: ${r.text}`).join(' ');
+    const comments=reviewerComments.map(r=>`<strong>${escapeHtml(r.label)}:</strong> ${escapeHtml(r.text)}`).join('\n');
     const html=`<article class="panel printable-report">
       ${reportHeading('Reporte individual del alumno',periodName(data,student.period||data.period?.id))}
       <dl class="report-meta">
@@ -97,7 +97,7 @@ window.Reports = (() => {
       <p class="report-final"><strong>Calificación final:</strong> ${final===null?'Pendiente':`${final.toFixed(2)} / 100`}</p>
       <section class="report-comments-section">
         <h3>Comentarios de los revisores</h3>
-        <div class="report-comments">${escapeHtml(comments)}</div>
+        <div class="report-comments">${comments}</div>
       </section>
       <section class="report-signatures" aria-label="Firmas de revisores">
         ${reviewers.map((r,i)=>`<div class="report-signature"><div class="signature-line"></div><strong>${escapeHtml(r.name)}</strong><span>Revisor ${i+1}</span></div>`).join('')}
